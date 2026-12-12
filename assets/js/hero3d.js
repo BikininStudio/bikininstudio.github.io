@@ -1,4 +1,4 @@
-// Objek hero 3D: logo "b" + titik (docs/DESIGN.md 11.1). Modul ini dimuat dinamis oleh main.js, tidak pernah pada jalur render pertama.
+// Objek hero 3D: logo "b" + titik (docs/DESIGN.md bagian 6). Modul ini dimuat dinamis oleh main.js, tidak pernah pada jalur render pertama.
 // Bentuk dibangun dari kode (tanpa GLB/tekstur). Poster webp di markup tampil lebih dulu dan tetap dipakai bila WebGL / reduced-motion.
 const VENDOR = "/assets/vendor/three/";
 const S = 1 / 150, CX = 239.5, CY = 209.5; // koordinat SVG logo (viewBox 440) -> unit dunia, tinggi ~1,9
