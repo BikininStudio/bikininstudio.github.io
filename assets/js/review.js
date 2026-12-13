@@ -11,7 +11,16 @@
   var setErr = function (id, msg) { var e = $(id + "-e"); if (!e) return; e.hidden = !msg; if (msg) e.querySelector("span").textContent = msg; var el = $(id); if (el) { if (msg) el.setAttribute("aria-invalid", "true"); else el.removeAttribute("aria-invalid"); } };
   var sending = false;
   var wa = function (t) { return "https://wa.me/" + WA + "?text=" + encodeURIComponent(t); };
-  function note(html, ok) { var r = $("result"); r.hidden = false; r.className = "notice" + (ok ? " ok" : ""); r.innerHTML = html; }
+  // Pesan hasil: teks biasa + tombol opsional, dibangun dengan DOM (tanpa innerHTML).
+  function note(text, ok, btn) {
+    var r = $("result"); r.hidden = false; r.className = "notice" + (ok ? " ok" : ""); r.textContent = text;
+    if (!btn) return;
+    r.appendChild(document.createElement("br"));
+    var a = document.createElement("a"); a.className = "btn " + btn.cls; a.href = btn.href; a.textContent = btn.text;
+    if (btn.ext) { a.target = "_blank"; a.rel = "noopener"; }
+    r.appendChild(a);
+  }
+  var waBtn = function () { return { cls: "btn-ghost", href: wa("Halo Bikinin Studio, saya ingin bertanya mengenai ulasan saya."), text: "Buka WhatsApp", ext: true }; };
   form.addEventListener("submit", function (ev) {
     ev.preventDefault();
     if (sending) return;
@@ -27,15 +36,15 @@
     var btn = $("send"); sending = true; btn.textContent = "Mengirim…"; btn.disabled = true;
     window.BikininAPI.submitReview({ kode: kode, nama: $("nama").value.trim(), usaha: $("usaha").value.trim(), rating: +rating.value, ulasan: ta.value.trim(), izin: $("izin").checked, kode_cadangan: $("kode_cadangan").value }).then(function (r) {
       sending = false; btn.textContent = "Kirim ulasan"; btn.disabled = false;
-      if (r.ok) { form.querySelectorAll("input,textarea,button").forEach(function (x) { x.disabled = true; }); note("Terima kasih. Ulasan tampil setelah kami periksa.<br><a class=\"btn btn-primary\" href=\"/\">Ke beranda</a>", true); track("review_submitted"); return; }
+      if (r.ok) { form.querySelectorAll("input,textarea,button").forEach(function (x) { x.disabled = true; }); note("Terima kasih. Ulasan tampil setelah kami periksa.", true, { cls: "btn-primary", href: "/", text: "Ke beranda" }); track("review_submitted"); return; }
       if (r.status === 400 && r.fields) {
         var map = { nama: "nama", ulasan: "ulasan-t", rating: "rating" }, shown = [];
         Object.keys(r.fields).forEach(function (k) { if (map[k] && $(map[k] + "-e")) { setErr(map[k], r.fields[k]); shown.push(map[k]); } });
         if (shown.length) { var sm = $("summary"); sm.hidden = false; sm.textContent = "Ada " + shown.length + " isian yang perlu diperbaiki."; var fe = $(shown[0]) || form.querySelector('input[name="rating"]'); if (fe) fe.focus(); return; }
         if (!r.fields.kode) { note("Ulasan belum terkirim: " + (r.fields.usaha || r.fields.layanan || r.error || "periksa kembali isian Anda.")); return; }
       }
-      if (r.status === 400) { note("Kode tidak dapat diverifikasi. Silakan hubungi kami lewat WhatsApp.<br><a class=\"btn btn-ghost\" target=\"_blank\" rel=\"noopener\" href=\"" + wa("Halo Bikinin Studio, saya ingin bertanya mengenai ulasan saya.") + "\">Buka WhatsApp</a>"); return; }
-      note("Ulasan belum terkirim. Coba lagi, atau kirim lewat WhatsApp.<br><a class=\"btn btn-ghost\" target=\"_blank\" rel=\"noopener\" href=\"" + wa("Halo Bikinin Studio, saya ingin bertanya mengenai ulasan saya.") + "\">Buka WhatsApp</a>");
+      if (r.status === 400) { note("Kode tidak dapat diverifikasi. Silakan hubungi kami lewat WhatsApp.", false, waBtn()); return; }
+      note("Ulasan belum terkirim. Coba lagi, atau kirim lewat WhatsApp.", false, waBtn());
     });
   });
 })();

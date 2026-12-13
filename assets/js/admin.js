@@ -1,6 +1,8 @@
 // Panel admin Bikinin Studio. Dimuat hanya di /admin/ (bersama supabase-js). Semua data dirender lewat textContent.
 (function () {
   "use strict";
+  // Tolak dibuka di dalam bingkai situs lain (clickjacking). GitHub Pages tidak bisa mengirim header X-Frame-Options.
+  if (window.top !== window.self) { document.documentElement.hidden = true; try { window.top.location.href = location.href; } catch (e) {} return; }
   var C = window.BIKININ_CONFIG || {};
   var app = document.getElementById("app");
   var outBtn = document.getElementById("out");

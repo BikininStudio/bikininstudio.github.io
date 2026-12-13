@@ -2,6 +2,8 @@
 // Memakai supabase-js (sama dengan panel admin). Semua data dari server ditulis dengan textContent (tanpa innerHTML).
 (function () {
   "use strict";
+  // Tolak dibuka di dalam bingkai situs lain (clickjacking). GitHub Pages tidak bisa mengirim header X-Frame-Options.
+  if (window.top !== window.self) { document.documentElement.hidden = true; try { window.top.location.href = location.href; } catch (e) {} return; }
   var C = window.BIKININ_CONFIG || {};
   var doc = document;
   var host = doc.querySelector("[data-akun-page]");

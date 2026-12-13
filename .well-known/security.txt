@@ -1,0 +1,7 @@
+# Bikinin Studio: laporan celah keamanan
+# Bila Anda menemukan celah di bikininstudio.com, mohon kabari kami lewat email di bawah.
+# Mohon tidak mengakses, mengubah, atau menyebarkan data orang lain saat menguji.
+Contact: mailto:bikininstudio4@gmail.com
+Expires: 2027-12-13T00:00:00.000Z
+Preferred-Languages: id, en
+Canonical: https://bikininstudio.com/.well-known/security.txt
